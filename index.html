@@ -84,6 +84,9 @@
   #lock{display:none}
   .js #lock{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;min-height:100%;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:max(24px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom));background:var(--clay-deep);color:var(--cream);text-align:center;transition:opacity .6s ease .45s, transform .8s cubic-bezier(.7,0,.3,1) .45s}
   .locked{overflow:hidden}
+  /* Safari faerbt seine Leisten nach dem Seitenhintergrund: der folgt der Szene */
+  .locked body{background:var(--clay-deep)}
+  .in-trip body{background:var(--green)}
   #lock.gone{opacity:0;transform:translateY(-100%);pointer-events:none}
   .js #lock[hidden]{display:none}
   .padlock{width:clamp(110px, 30vw, 150px);height:auto;overflow:visible}
@@ -596,7 +599,10 @@
   var lock = document.getElementById('lock'), unlockBtn = document.getElementById('unlock');
   /* Safari faerbt die Leisten oben und unten: Farbe je nach Szene setzen */
   var themeMeta = document.querySelector('meta[name="theme-color"]');
-  function setChrome(c){ themeMeta.setAttribute('content', c); root.style.backgroundColor = c; }
+  function setChrome(c){
+    themeMeta.setAttribute('content', c);
+    root.classList.toggle('in-trip', c === '#13362A');
+  }
   setChrome('#7E2F14');
   /* zuerst der Spruch, dann das Schloss (Tippen ueberspringt) */
   var qTimers = [];
