@@ -198,11 +198,14 @@
   .pic:focus-visible{outline:3px solid var(--ball);outline-offset:4px}
   .pic.big{grid-column:span 2}
   .pic.big img{aspect-ratio:4/3}
+  .pic.b3 img{object-position:50% 30%}
   @media (min-width:680px){
     .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 18px}
     .pic.big{grid-row:span 2}
     .pic.big img{aspect-ratio:auto;flex:1 1 0;height:0;min-height:0}
     .pic.b2{grid-column:3 / span 2}
+    .pic.big.b3{grid-row:auto}
+    .pic.big.b3 img{aspect-ratio:4/3;flex:none;height:auto}
   }
   @media (prefers-reduced-motion:reduce){.pic{transition:none}}
 
@@ -387,6 +390,9 @@
       <button class="pic" type="button"><img src="fotos/08.jpg" width="1050" height="1400" loading="lazy" alt="Leonel und Leonie in Hemd und Krawatte"></button>
       <button class="pic" type="button"><img src="fotos/09.jpg" width="1400" height="1050" loading="lazy" alt="Selfie von Leonel und Leonie am Abend"></button>
       <button class="pic" type="button"><img src="fotos/10.jpg" width="1400" height="1050" loading="lazy" alt="Leonie schneidet eine Grimasse"></button>
+      <button class="pic big b3" type="button"><img src="fotos/11.jpg" width="1050" height="1400" loading="lazy" alt="Leonie mit Blumenstrauss und Leonel im Lift"></button>
+      <button class="pic" type="button"><img src="fotos/12.jpg" width="1050" height="1400" loading="lazy" alt="Spiegel-Selfie von Leonie und Leonel im Lift"></button>
+      <button class="pic" type="button"><img src="fotos/13.jpg" width="1050" height="1400" loading="lazy" alt="Leonie und Leonel im Liftspiegel"></button>
     </div>
   </section>
 
