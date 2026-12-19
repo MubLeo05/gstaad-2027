@@ -131,6 +131,37 @@
   .card h2{font-family:var(--display);font-weight:600;font-size:1.35rem;color:var(--peach)}
   .card p{color:var(--cream)}
 
+  /* ---------- Fotos ---------- */
+  .fotos{display:flex;flex-direction:column;gap:18px}
+  .fotos h2{font-family:var(--display);font-weight:800;font-size:clamp(1.9rem, 8vw, 2.6rem);line-height:1.05;color:var(--cream);text-align:center}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;grid-auto-flow:dense;padding:6px 4px}
+  .pic{appearance:none;border:0;margin:0;cursor:zoom-in;background:var(--cream);padding:7px 7px 22px;border-radius:4px;display:flex;flex-direction:column;box-shadow:0 10px 22px rgba(70,20,5,.32);transform:rotate(var(--r,0deg));transition:transform .25s ease}
+  .pic img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:2px;background:var(--peach)}
+  .pic:nth-child(3n+1){--r:-2deg}.pic:nth-child(3n+2){--r:1.5deg}.pic:nth-child(3n){--r:-.8deg}
+  .pic:hover{transform:rotate(0) scale(1.03)}
+  .pic:focus-visible{outline:3px solid var(--ball);outline-offset:4px}
+  .pic.big{grid-column:span 2}
+  .pic.big img{aspect-ratio:4/3}
+  @media (min-width:680px){
+    .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 18px}
+    .pic.big{grid-row:span 2}
+    .pic.big img{aspect-ratio:auto;flex:1 1 0;height:0;min-height:0}
+    .pic.b2{grid-column:3 / span 2}
+  }
+  @media (prefers-reduced-motion:reduce){.pic{transition:none}}
+
+  #lb{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh;width:100vw;height:100%;color:var(--cream)}
+  #lb::backdrop{background:rgba(30,10,3,.88)}
+  #lb[open]{display:flex;align-items:center;justify-content:center}
+  #lb img{max-width:calc(100vw - 32px);max-height:calc(100% - 120px);border:7px solid var(--cream);border-radius:4px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+  .lb-btn{position:absolute;appearance:none;border:0;width:48px;height:48px;border-radius:50%;background:rgba(126,47,20,.9);color:var(--cream);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .lb-btn:focus-visible{outline:3px solid var(--ball);outline-offset:3px}
+  .lb-x{top:max(14px, env(safe-area-inset-top));right:14px}
+  .lb-prev{left:14px;bottom:max(18px, env(safe-area-inset-bottom))}
+  .lb-next{right:14px;bottom:max(18px, env(safe-area-inset-bottom))}
+  .lb-n{position:absolute;bottom:max(30px, env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:14px;font-weight:600}
+  @media (min-width:680px){.lb-prev,.lb-next{bottom:auto;top:50%;transform:translateY(-50%)}}
+
   .countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
   .cd{background:rgba(255,248,238,.08);border-radius:12px;padding:12px 4px 10px;text-align:center}
   .cd b{display:block;font-family:var(--display);font-weight:800;font-size:clamp(1.6rem, 7.5vw, 2.4rem);line-height:1;font-variant-numeric:tabular-nums;color:var(--cream)}
@@ -217,6 +248,30 @@
       <div class="who"><small>Von</small><span>Leonel</span></div>
     </div>
   </article>
+
+  <section class="fotos wrap" aria-labelledby="h-fotos">
+    <h2 id="h-fotos">Wir zwei</h2>
+    <div class="grid" id="grid">
+      <button class="pic big" type="button"><img src="fotos/01.jpg" width="1345" height="1400" alt="Leonie und Leonel lachen in die Kamera"></button>
+      <button class="pic" type="button"><img src="fotos/02.jpg" width="1050" height="1400" loading="lazy" alt="Leonie und Leonel schneiden Grimassen"></button>
+      <button class="pic" type="button"><img src="fotos/03.jpg" width="787" height="1400" loading="lazy" alt="Spiegel-Selfie von Leonel und Leonie"></button>
+      <button class="pic" type="button"><img src="fotos/04.jpg" width="1050" height="1400" loading="lazy" alt="Selfie von Leonie mit Leonel"></button>
+      <button class="pic" type="button"><img src="fotos/05.jpg" width="1050" height="1400" loading="lazy" alt="Spiegel-Selfie im Lift"></button>
+      <button class="pic big b2" type="button"><img src="fotos/06.jpg" width="1400" height="1050" loading="lazy" alt="Leonie und Leonel albern herum"></button>
+      <button class="pic" type="button"><img src="fotos/07.jpg" width="1050" height="1400" loading="lazy" alt="Leonie und Leonel sitzen auf einem Dach"></button>
+      <button class="pic" type="button"><img src="fotos/08.jpg" width="1050" height="1400" loading="lazy" alt="Leonel und Leonie in Hemd und Krawatte"></button>
+      <button class="pic" type="button"><img src="fotos/09.jpg" width="1400" height="1050" loading="lazy" alt="Selfie von Leonel und Leonie am Abend"></button>
+      <button class="pic" type="button"><img src="fotos/10.jpg" width="1400" height="1050" loading="lazy" alt="Leonie schneidet eine Grimasse"></button>
+    </div>
+  </section>
+
+  <dialog id="lb" aria-label="Foto gross">
+    <img id="lb-img" alt="">
+    <button class="lb-btn lb-x" type="button" id="lb-x" aria-label="Schliessen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    <button class="lb-btn lb-prev" type="button" id="lb-prev" aria-label="Vorheriges Foto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+    <span class="lb-n" id="lb-n"></span>
+    <button class="lb-btn lb-next" type="button" id="lb-next" aria-label="Nächstes Foto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+  </dialog>
 
   <section class="card wrap" aria-labelledby="h-info">
     <h2 id="h-info">Gut zu wissen</h2>
@@ -419,6 +474,36 @@
     cells.s.textContent = s % 60;
   }
   tick(); setInterval(tick, 1000);
+
+  /* ---------- Fotos gross ansehen ---------- */
+  var pics = [].slice.call(document.querySelectorAll('#grid img'));
+  var lb = document.getElementById('lb'), lbImg = document.getElementById('lb-img'), lbN = document.getElementById('lb-n');
+  var cur = 0, x0 = null;
+  function showPic(i){
+    cur = (i + pics.length) % pics.length;
+    lbImg.src = pics[cur].src; lbImg.alt = pics[cur].alt;
+    lbN.textContent = (cur + 1) + ' / ' + pics.length;
+  }
+  pics.forEach(function(img, i){
+    img.parentNode.addEventListener('click', function(){
+      showPic(i);
+      if (lb.showModal) lb.showModal(); else window.open(img.src, '_blank');
+    });
+  });
+  document.getElementById('lb-x').addEventListener('click', function(){ lb.close(); });
+  document.getElementById('lb-prev').addEventListener('click', function(){ showPic(cur - 1); });
+  document.getElementById('lb-next').addEventListener('click', function(){ showPic(cur + 1); });
+  lb.addEventListener('click', function(e){ if (e.target === lb) lb.close(); });
+  lb.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowLeft') showPic(cur - 1);
+    if (e.key === 'ArrowRight') showPic(cur + 1);
+  });
+  lb.addEventListener('touchstart', function(e){ x0 = e.touches[0].clientX; }, { passive:true });
+  lb.addEventListener('touchend', function(e){
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) showPic(cur + (dx < 0 ? 1 : -1));
+  });
 })();
 </script>
 </body>
