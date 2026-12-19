@@ -84,6 +84,7 @@
   .js #lock{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:max(24px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom));background:var(--clay-deep);color:var(--cream);text-align:center;transition:opacity .6s ease .45s, transform .8s cubic-bezier(.7,0,.3,1) .45s}
   .locked{overflow:hidden}
   #lock.gone{opacity:0;transform:translateY(-100%);pointer-events:none}
+  .js #lock[hidden]{display:none}
   .padlock{width:clamp(110px, 30vw, 150px);height:auto;overflow:visible}
   .shackle{transform-origin:106px 74px;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
   #lock.open .shackle{transform:translateY(-16px) rotate(-30deg)}
