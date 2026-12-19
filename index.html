@@ -48,6 +48,13 @@
   .scroll-cue svg{animation:nudge 1.8s ease-in-out infinite}
   @keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
 
+  /* Hinweis: Dach mit Scrollen oder Wischen wegziehen */
+  .roof-hint{position:fixed;left:50%;bottom:max(22px, env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:rgba(126,47,20,.9);color:var(--cream);font-size:14px;font-weight:600;letter-spacing:.04em;opacity:0;pointer-events:none;transform:translate(-50%, 10px);transition:opacity .4s ease, transform .4s ease}
+  .roof-wait .roof-hint{opacity:1;transform:translate(-50%, 0)}
+  .roof-hint svg{animation:swipe 1.6s ease-in-out infinite}
+  @keyframes swipe{0%,100%{transform:translateY(3px)}50%{transform:translateY(-4px)}}
+  @media (prefers-reduced-motion:reduce){.roof-hint svg{animation:none}}
+
   /* court lines draw in */
   .ln{fill:none;stroke:#fff;stroke-opacity:.72;stroke-width:1.4;stroke-linecap:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len)}
   .net-band{fill:#fff;fill-opacity:0;transition:fill-opacity .6s ease .9s}
@@ -350,6 +357,7 @@
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
   </a>
 </section>
+<p class="roof-hint" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"></path></svg>Dach wegscrolle</p>
 
 <main id="details">
   <article class="ticket wrap" aria-label="Eintrittsticket">
@@ -517,19 +525,6 @@
   }
   drawRoof(roofGeo.zb);
   function closeRoof(){ if (roofRaf) cancelAnimationFrame(roofRaf); roofRaf = null; drawRoof(Z_CLOSED); }
-  // Vorderkante gleicht nach hinten, bis nur das Schattendach bleibt; cb startet den Platz
-  function retractRoof(cb){
-    var d0 = L + DN - Z_CLOSED, d1 = L + DN - roofGeo.zb, DUR = 2000, start = null, called = false;
-    roofRaf = requestAnimationFrame(function step(now){
-      if (start === null) start = now;
-      var t = Math.min(1, (now - start) / DUR), e = ease(t);
-      drawRoof(L + DN - d0 * Math.pow(d1 / d0, e));
-      if (!called && t > 0.55) { called = true; cb(); }
-      if (t < 1) { roofRaf = requestAnimationFrame(step); return; }
-      roofRaf = null; drawRoof(roofGeo.zb);
-    });
-  }
-
   var D = 5.485, S = 4.115, half = L / 2, svc = 6.40;
   var lines = [
     [[-D,0],[D,0]],          // Grundlinie hinten
@@ -628,7 +623,7 @@
   }
   function showFinal(){
     reset();
-    if (roofRaf) cancelAnimationFrame(roofRaf); roofRaf = null; drawRoof(roofGeo.zb);
+    if (roofRaf) cancelAnimationFrame(roofRaf); roofRaf = null; stopRoofWait(); clearTimeout(roofTimer); drawRoof(roofGeo.zb);
     root.classList.add('done');
     // ruhender Ball und Abdruecke als Endbild
     segs.forEach(function(sg){ if (sg.bounce) addMark(sg.x1, sg.z1, true); });
@@ -657,15 +652,67 @@
   }
   /* Stadiondach: zuerst geschlossen ueber dem Platz, dann ins Schattendach zurueckziehen */
   var roofTimer = null;
-  function openRoof(cb){
+  // Das Dach wartet geschlossen: Scrollen, Wischen oder Pfeiltasten ziehen es weg.
+  // Ab 40 % faehrt es von selbst ganz auf; ohne Eingabe nach 4 s wie frueher automatisch.
+  var roofWait = null;
+  function zRoof(p){ var d0 = L + DN - Z_CLOSED, d1 = L + DN - roofGeo.zb; return L + DN - d0 * Math.pow(d1 / d0, p); }
+  function stopRoofWait(){
+    if (!roofWait) return;
+    cancelAnimationFrame(roofWait.raf);
+    window.removeEventListener('wheel', onRoofWheel);
+    window.removeEventListener('touchstart', onRoofTouchStart);
+    window.removeEventListener('touchmove', onRoofTouchMove);
+    window.removeEventListener('keydown', onRoofKey);
+    root.classList.remove('roof-wait');
+    roofWait = null;
+  }
+  function pushRoof(amount){
+    var w = roofWait; if (!w || w.commit) return;
     clearTimeout(roofTimer);
+    w.target = Math.max(0, Math.min(1, w.target + amount));
+    if (w.target >= 0.4) { w.commit = true; root.classList.remove('roof-wait'); }
+  }
+  function onRoofWheel(e){ pushRoof(e.deltaY / (e.deltaMode ? 8 : 450)); }
+  function onRoofTouchStart(e){ if (roofWait) roofWait.ty = e.touches[0].clientY; }
+  function onRoofTouchMove(e){
+    if (!roofWait) return;
+    e.preventDefault();
+    var y = e.touches[0].clientY; pushRoof((roofWait.ty - y) / (window.innerHeight * 0.4)); roofWait.ty = y;
+  }
+  function onRoofKey(e){ if (/^(ArrowDown|PageDown| |Spacebar)$/.test(e.key)) { e.preventDefault(); pushRoof(0.2); } }
+  function openRoof(cb, done){
+    clearTimeout(roofTimer);
+    stopRoofWait();
     closeRoof();
     setChrome('#B04A26');
-    roofTimer = setTimeout(function(){ retractRoof(cb); }, 700);
+    var w = roofWait = { p:0, target:0, commit:false, called:false, last:null, ty:0, raf:0 };
+    roofTimer = setTimeout(function(){
+      if (roofWait !== w) return;
+      root.classList.add('roof-wait');
+      window.addEventListener('wheel', onRoofWheel, { passive:true });
+      window.addEventListener('touchstart', onRoofTouchStart, { passive:true });
+      window.addEventListener('touchmove', onRoofTouchMove, { passive:false });
+      window.addEventListener('keydown', onRoofKey);
+      roofTimer = setTimeout(function(){ if (roofWait === w) { w.commit = true; root.classList.remove('roof-wait'); } }, 4000);
+    }, 700);
+    w.raf = requestAnimationFrame(function step(now){
+      if (roofWait !== w) return;
+      var dt = w.last === null ? 0 : Math.min(50, now - w.last); w.last = now;
+      if (w.commit) w.p = Math.min(1, w.p + dt / 1500 * (0.35 + 1.3 * (1 - w.p)));
+      else w.p += (w.target - w.p) * Math.min(1, dt / 110);
+      drawRoof(zRoof(w.p));
+      if (!w.called && w.p > 0.55) { w.called = true; cb(); }
+      if (w.p >= 1) { // Seite erst etwas spaeter freigeben, damit Nachscrollen nicht wegscrollt
+        drawRoof(roofGeo.zb);
+        roofTimer = setTimeout(function(){ if (roofWait === w) { stopRoofWait(); done(); } }, 700);
+        return;
+      }
+      w.raf = requestAnimationFrame(step);
+    });
   }
   function startScene(){
     reset();
-    runTrip(function(){ openRoof(function(){ root.classList.remove('locked'); play(); }); });
+    runTrip(function(){ openRoof(play, function(){ root.classList.remove('locked'); }); });
   }
   setChrome('#7E2F14');
   /* zuerst der Spruch, dann das Schloss (Tippen ueberspringt) */
