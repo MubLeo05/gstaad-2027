@@ -265,7 +265,8 @@
   </div>
 
   <div class="court-wrap">
-    <svg class="court" viewBox="0 0 400 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <svg class="court" viewBox="0 -58 400 418" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <g id="stands"></g>
       <polygon id="runoff" fill="#A3441F"></polygon>
       <g id="marks"></g>
       <g id="lines"></g>
@@ -382,6 +383,48 @@
   function pts(list){ return list.map(function(p){ return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' '); }
 
   document.getElementById('runoff').setAttribute('points', pts([P(-9,-6), P(9,-6), P(9,L+4), P(-9,L+4)]));
+
+  /* ---------- Tribuene: Stufen hinter und neben dem Platz, mit Publikum ---------- */
+  (function(){
+    var st = document.getElementById('stands');
+    var ROWS = 14, DEP = 0.85, RISE = 0.5, X0 = 9, Z0 = -6, ZN = L + 6;
+    var crowd = ['#FFF8EE','#FFE9D1','#E8875C','#D8E04A','#C9D6CE','#ffffff','#B04A26','#FFF8EE'];
+    var seed = 7; function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    function poly(list, fill){ el('polygon', { points: pts(list), fill: fill }, st); }
+    function fan(px, pz, y){ // ein Zuschauer als kleine Figur
+      var c = P(px, pz, y + 0.32), s = c.s;
+      el('ellipse', { cx:c.x.toFixed(1), cy:c.y.toFixed(1), rx:(0.21*s).toFixed(2), ry:(0.3*s).toFixed(2), fill: crowd[Math.floor(rnd()*crowd.length)] }, st);
+    }
+    // oberer Abschluss: Rueckwand und Schattendach ueber der hinteren Tribuene
+    var yt = ROWS * RISE, zt = Z0 - ROWS * DEP, xt = X0 + ROWS * DEP, yw = yt + 1.6;
+    [-1, 1].forEach(function(sd){
+      poly([P(sd*xt,zt,yt), P(sd*xt,ZN,yt), P(sd*xt,ZN,yw), P(sd*xt,zt,yw)], '#0E2A20');
+    });
+    poly([P(-xt,zt,yt), P(xt,zt,yt), P(xt,zt,yw), P(-xt,zt,yw)], '#0E2A20');
+    poly([P(-xt-0.5,zt-0.3,yw+0.9), P(xt+0.5,zt-0.3,yw+0.9), P(xt+0.5,zt+4.5,yw+0.35), P(-xt-0.5,zt+4.5,yw+0.35)], '#FFF8EE');
+    poly([P(-xt-0.5,zt+4.5,yw+0.35), P(xt+0.5,zt+4.5,yw+0.35), P(xt+0.5,zt+4.5,yw+0.05), P(-xt-0.5,zt+4.5,yw+0.05)], '#E7DCCB');
+    for (var k = ROWS - 1; k >= 0; k--) { // von oben nach unten zeichnen
+      var y0 = k * RISE, y1 = (k + 1) * RISE;
+      var zb = Z0 - k * DEP, zb2 = zb - DEP;        // hinten
+      var xs = X0 + k * DEP, xs2 = xs + DEP;        // seitlich
+      var tread = k % 2 ? '#1E4A3A' : '#235341';
+      // hintere Tribuene
+      poly([P(-xs2,zb2,y1), P(xs2,zb2,y1), P(xs2,zb,y1), P(-xs2,zb,y1)], tread);
+      poly([P(-xs,zb,y0), P(xs,zb,y0), P(xs,zb,y1), P(-xs,zb,y1)], '#13362A');
+      // Seitentribuenen
+      [-1, 1].forEach(function(sd){
+        poly([P(sd*xs,zb2,y1), P(sd*xs2,zb2,y1), P(sd*xs2,ZN,y1), P(sd*xs,ZN,y1)], tread);
+        poly([P(sd*xs,zb,y0), P(sd*xs,ZN,y0), P(sd*xs,ZN,y1), P(sd*xs,zb,y1)], '#173F31');
+      });
+      // Publikum auf der Stufe
+      for (var x = -xs2 + 0.5; x < xs2 - 0.3; x += 0.75) if (rnd() > 0.3) fan(x, zb2 + DEP * 0.45, y1);
+      [-1, 1].forEach(function(sd){
+        for (var z = zb2 + 0.5; z < ZN - 1; z += 0.75) if (rnd() > 0.3) fan(sd * (xs + DEP * 0.55), z, y1);
+      });
+    }
+    // Bande rund um den Platz
+    poly([P(-X0,Z0,0), P(X0,Z0,0), P(X0,Z0,0.25), P(-X0,Z0,0.25)], '#FFF8EE');
+  })();
 
   var D = 5.485, S = 4.115, half = L / 2, svc = 6.40;
   var lines = [
