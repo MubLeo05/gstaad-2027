@@ -587,11 +587,13 @@
   var courtSvg = document.querySelector('.court');
   function fitCourt(){
     var r = courtSvg.getBoundingClientRect();
-    courtSvg.setAttribute('preserveAspectRatio', r.width < r.height * 1.25 ? 'xMidYMax slice' : 'xMidYMax meet');
+    // immer die volle Hoehe (Tribuene mit Dach) zeigen; schmal: seitlich beschneiden
+    var vb = courtSvg.viewBox.baseVal;
+    courtSvg.setAttribute('preserveAspectRatio', r.width < r.height * vb.width / vb.height ? 'xMidYMax slice' : 'xMidYMax meet');
   }
   fitCourt();
   window.addEventListener('resize', function(){ placeNotches(); fitCourt(); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeNotches);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ placeNotches(); fitCourt(); });
 
   /* ---------- Countdown ---------- */
   var startT = new Date('2027-07-10T00:00:00+02:00').getTime();
