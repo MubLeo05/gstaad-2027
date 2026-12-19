@@ -198,7 +198,7 @@
   .pic:focus-visible{outline:3px solid var(--ball);outline-offset:4px}
   .pic.big{grid-column:span 2}
   .pic.big img{aspect-ratio:4/3}
-  .pic.b3 img{object-position:50% 30%}
+  .pic img.top{object-position:50% 30%}
   @media (min-width:680px){
     .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 18px}
     .pic.big{grid-row:span 2}
@@ -380,7 +380,7 @@
   <section class="fotos wrap" aria-labelledby="h-fotos">
     <h2 id="h-fotos">Wir zwei</h2>
     <div class="grid" id="grid">
-      <button class="pic big" type="button"><img src="fotos/01.jpg" width="1345" height="1400" alt="Leonie und Leonel lachen in die Kamera"></button>
+      <button class="pic big" type="button"><img src="fotos/11.jpg" class="top" width="1050" height="1400" alt="Leonie mit Blumenstrauss und Leonel im Lift"></button>
       <button class="pic" type="button"><img src="fotos/02.jpg" width="1050" height="1400" loading="lazy" alt="Leonie und Leonel schneiden Grimassen"></button>
       <button class="pic" type="button"><img src="fotos/03.jpg" width="787" height="1400" loading="lazy" alt="Spiegel-Selfie von Leonel und Leonie"></button>
       <button class="pic" type="button"><img src="fotos/04.jpg" width="1050" height="1400" loading="lazy" alt="Selfie von Leonie mit Leonel"></button>
@@ -390,7 +390,7 @@
       <button class="pic" type="button"><img src="fotos/08.jpg" width="1050" height="1400" loading="lazy" alt="Leonel und Leonie in Hemd und Krawatte"></button>
       <button class="pic" type="button"><img src="fotos/09.jpg" width="1400" height="1050" loading="lazy" alt="Selfie von Leonel und Leonie am Abend"></button>
       <button class="pic" type="button"><img src="fotos/10.jpg" width="1400" height="1050" loading="lazy" alt="Leonie schneidet eine Grimasse"></button>
-      <button class="pic big b3" type="button"><img src="fotos/11.jpg" width="1050" height="1400" loading="lazy" alt="Leonie mit Blumenstrauss und Leonel im Lift"></button>
+      <button class="pic big b3" type="button"><img src="fotos/01.jpg" width="1345" height="1400" loading="lazy" alt="Leonie und Leonel lachen in die Kamera"></button>
       <button class="pic" type="button"><img src="fotos/12.jpg" width="1050" height="1400" loading="lazy" alt="Spiegel-Selfie von Leonie und Leonel im Lift"></button>
       <button class="pic" type="button"><img src="fotos/13.jpg" width="1050" height="1400" loading="lazy" alt="Leonie und Leonel im Liftspiegel"></button>
     </div>
@@ -577,12 +577,10 @@
   // Flugbahn: kurzer Ballwechsel. Jedes Segment geht von (x0,z0,y0) nach (x1,z1,y1) mit Bogenhoehe h;
   // bounce:true heisst, das Segment endet mit einem Aufsprung (genau einer pro Seite und Schlag)
   var segs = [
-    { t:860, x0:1.6,  z0:-0.5, y0:1.0, x1:-0.8, z1:17.5, y1:0,   h:1.5, bounce:true }, // Schlag hinten, Aufsprung vorne
-    { t:440, x0:-0.8, z0:17.5, y0:0,   x1:-1.4, z1:24.2, y1:1.0, h:1.3 },              // vorne zurueckgespielt
-    { t:880, x0:-1.4, z0:24.2, y0:1.0, x1:1.9,  z1:4.5,  y1:0,   h:1.6, bounce:true }, // Aufsprung hinten
-    { t:420, x0:1.9,  z0:4.5,  y0:0,   x1:2.4,  z1:-0.8, y1:1.0, h:1.2 },              // hinten zurueckgespielt
-    { t:820, x0:2.4,  z0:-0.8, y0:1.0, x1:-2.2, z1:18.8, y1:0,   h:1.4, bounce:true }, // Aufsprung vorne
-    { t:620, x0:-2.2, z0:18.8, y0:0,   x1:-3.4, z1:30.5, y1:7,   h:1.6 }               // Gewinnschlag fliegt ins Bild
+    { t:700, x0:-1.4, z0:24.2, y0:1.0, x1:1.9,  z1:4.5,  y1:0,   h:1.6, bounce:true }, // Schlag vorne, Aufsprung hinten
+    { t:340, x0:1.9,  z0:4.5,  y0:0,   x1:2.4,  z1:-0.8, y1:1.0, h:1.2 },              // hinten zurueckgespielt
+    { t:660, x0:2.4,  z0:-0.8, y0:1.0, x1:-2.2, z1:18.8, y1:0,   h:1.4, bounce:true }, // Aufsprung vorne
+    { t:500, x0:-2.2, z0:18.8, y0:0,   x1:-3.4, z1:30.5, y1:7,   h:1.6 }               // Gewinnschlag fliegt ins Bild
   ];
   var total = 0;
   segs.forEach(function(s){ total += s.t; });
