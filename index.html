@@ -15,6 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script>
   document.documentElement.classList.add('js', 'locked');
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.classList.add('done');
   }
@@ -105,6 +106,31 @@
   .q2{font-family:var(--display);font-weight:800;font-size:clamp(2rem, 8.5vw, 2.9rem);line-height:1.08;max-width:14ch;text-wrap:balance}
   #lock.q-a .flower,#lock.q-a .q1,#lock.q-b .q2{opacity:1;transform:none}
   @media (prefers-reduced-motion:reduce){.unlock{animation:none}.js #lock,.shackle,.lock-main,.quote,.q1,.q2,.flower{transition:none}}
+
+  /* ---------- Zugfahrt Zuerich - Gstaad ---------- */
+  #trip{display:none}
+  .js #trip{position:fixed;inset:0;z-index:40;display:block;overflow:hidden;background:var(--green)}
+  .js #trip[hidden]{display:none}
+  #trip.fade{opacity:0;transition:opacity .45s ease}
+  .trip-title{position:absolute;z-index:2;top:max(30px, env(safe-area-inset-top));left:16px;right:16px;text-align:center;font-family:var(--display);font-weight:800;font-size:clamp(1.7rem, 7.5vw, 2.5rem);line-height:1.08;color:var(--cream);text-wrap:balance;opacity:0;transform:translateY(12px);transition:opacity .6s ease, transform .6s ease}
+  .trip-title span{display:block;font-family:var(--text);font-weight:500;font-size:16px;color:var(--peach);margin-top:8px}
+  #trip.on .trip-title{opacity:1;transform:none}
+  .trip-map{position:absolute;left:0;right:0;bottom:0;top:calc(max(30px, env(safe-area-inset-top)) + 118px);width:100%;height:calc(100% - max(30px, env(safe-area-inset-top)) - 118px);overflow:visible;transform-origin:50% 50%}
+  .trip-map.zooming{transition:transform 1.15s cubic-bezier(.7,0,.85,.3)}
+  .mtn-far{fill:#1B4636}.mtn-near{fill:#21503F}.snow{fill:#C9D6CE}
+  .rail{fill:none;stroke:var(--cream);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+  /* Bahnhoefe erscheinen erst, wenn der Zug sie erreicht; das Ziel ganz am Schluss */
+  .st{fill:var(--cream);opacity:0;transition:opacity .35s ease}
+  .st-l{font:500 15px Inter, system-ui, sans-serif;fill:var(--cream);opacity:0;transition:opacity .35s ease}
+  .st.on,.st-l.on{opacity:1}
+  .gst{fill:var(--clay);stroke:var(--cream);stroke-width:3;transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .45s cubic-bezier(.3,1.6,.5,1), stroke-opacity .3s ease}
+  .gst.on{transform:scale(1)}
+  .gst-l{font:800 26px 'Bricolage Grotesque', system-ui, sans-serif;fill:var(--peach);opacity:0;transition:opacity .4s ease .15s}
+  .gst-l.on{opacity:1}
+  .train{opacity:0}
+  #trip.run .train{opacity:1}
+  #trip.zoom .trip-title,#trip.zoom .fadeout,#trip.zoom .train,#trip.zoom .gst-l{opacity:0;transition:opacity .3s ease}
+  #trip.zoom .gst{stroke-opacity:0}
 
   /* ---------- Details ---------- */
   main{padding:28px 18px max(48px, env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:28px}
@@ -247,6 +273,30 @@
   </div>
 </div>
 
+<div id="trip" hidden aria-hidden="true">
+  <p class="trip-title">Zuerst geht’s mit dem Zug …<span>Ab Zürich, etwa drei Stunden durch die Berge</span></p>
+  <svg class="trip-map" id="trip-map" viewBox="0 110 400 560" preserveAspectRatio="xMidYMid meet">
+    <g class="fadeout">
+      <path class="mtn-far" d="M-400,680 L-400,600 L-300,560 L-210,588 L-120,545 L-30,580 L60,540 L140,575 L220,532 L300,570 L380,538 L470,580 L560,545 L660,585 L800,555 L800,680 Z"></path>
+      <path class="snow" d="M220,532 L207,541 L214,540 L220,546 L226,540 L233,541 Z M380,538 L368,546 L374,545 L380,550 L386,545 L392,546 Z M60,540 L48,549 L54,548 L60,553 L66,548 L72,549 Z M-120,545 L-132,554 L-126,553 L-120,558 L-114,553 L-108,554 Z"></path>
+      <path class="mtn-near" d="M-400,760 L-400,630 L-280,600 L-170,625 L-60,590 L50,620 L160,585 L270,618 L370,592 L480,625 L600,595 L800,620 L800,760 Z"></path>
+      <rect class="mtn-near" x="-400" y="740" width="1200" height="2000"></rect>
+    </g>
+    <g id="cam">
+      <g class="fadeout">
+        <path class="rail" id="rail"></path>
+        <g id="stops"></g>
+      </g>
+      <circle class="gst" id="gst" r="10"></circle>
+      <text class="gst-l" id="gst-l">Gstaad</text>
+      <g class="train" id="train">
+        <rect x="-15" y="-7" width="30" height="14" rx="5" fill="#FFF8EE"></rect>
+        <rect x="-10" y="-3.5" width="20" height="5" rx="1.5" fill="#B04A26"></rect>
+      </g>
+    </g>
+  </svg>
+</div>
+
 <section class="hero" aria-labelledby="headline">
   <div class="hero-text">
     <p class="kicker">Frohe Weihnachten 2026</p>
@@ -267,7 +317,7 @@
   <div class="court-wrap">
     <svg class="court" viewBox="0 -58 400 418" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <g id="stands"></g>
-      <polygon id="runoff" fill="#A3441F"></polygon>
+      <polygon id="runoff" fill="#B04A26"></polygon>
       <g id="marks"></g>
       <g id="lines"></g>
       <g id="shadowLayer"></g>
@@ -556,24 +606,129 @@
   qTimers.push(setTimeout(function(){ lock.classList.add('q-b'); }, 1900));
   qTimers.push(setTimeout(lockReady, 5200));
   document.getElementById('quote').addEventListener('click', lockReady);
+  /* ---------- Zugfahrt Zuerich - Gstaad, dann Zoom auf den Platz ---------- */
+  var trip = document.getElementById('trip'), tripMap = document.getElementById('trip-map');
+  var rail = document.getElementById('rail'), train = document.getElementById('train');
+  var gst = document.getElementById('gst'), gstL = document.getElementById('gst-l');
+  // echte Lage der Bahnhoefe (Laenge, Breite), einfach projiziert
+  var STOPS = [['Zürich',8.540,47.378,'end',-12,-14], ['Bern',7.439,46.949,'end',-15,5], ['Spiez',7.681,46.686,'start',15,5],
+               ['Zweisimmen',7.373,46.554,'start',15,16], ['Gstaad',7.284,46.473]];
+  var pts2 = STOPS.map(function(s){ return [50 + (s[1] - 7.25) * 222.7, 190 + (47.42 - s[2]) * 326]; });
+  var cum = [0];
+  for (var i = 1; i < pts2.length; i++) cum.push(cum[i-1] + Math.hypot(pts2[i][0]-pts2[i-1][0], pts2[i][1]-pts2[i-1][1]));
+  var railLen = cum[cum.length - 1];
+  var dRail = 'M' + pts2.map(function(p){ return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' L');
+  rail.setAttribute('d', dRail);
+  rail.style.strokeDasharray = railLen; rail.style.strokeDashoffset = railLen;
+  var stopEls = [], stopsG = document.getElementById('stops');
+  STOPS.slice(0, -1).forEach(function(s, i){
+    var c = el('circle', { cx:pts2[i][0], cy:pts2[i][1], r:6, 'class':'st' }, stopsG);
+    var t = el('text', { x:pts2[i][0] + s[4], y:pts2[i][1] + s[5], 'text-anchor':s[3], 'class':'st-l' }, stopsG);
+    t.textContent = s[0];
+    stopEls.push([c, t]);
+  });
+  var G = pts2[pts2.length - 1];
+  gst.setAttribute('cx', G[0]); gst.setAttribute('cy', G[1]);
+  gstL.setAttribute('x', G[0] + 18); gstL.setAttribute('y', G[1] + 9);
+
+  var tripRaf = null, tripTimers = [];
+  function tripLater(fn, ms){ tripTimers.push(setTimeout(fn, ms)); }
+  function placeTrain(d){
+    var i = 1; while (i < cum.length - 1 && d > cum[i]) i++;
+    var a = pts2[i-1], b = pts2[i], u = (d - cum[i-1]) / (cum[i] - cum[i-1]);
+    var ang = Math.atan2(b[1]-a[1], b[0]-a[0]) * 180 / Math.PI;
+    if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+    var x = a[0] + (b[0]-a[0])*u, y = a[1] + (b[1]-a[1])*u;
+    train.setAttribute('transform', 'translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') rotate(' + ang.toFixed(1) + ')');
+    rail.style.strokeDashoffset = (railLen - d).toFixed(1);
+    stopEls.forEach(function(s, k){ if (d >= cum[k] - 1) { s[0].classList.add('on'); s[1].classList.add('on'); } });
+    return [x, y];
+  }
+  /* Kamera: nah am Zug (reingezoomt), bei der Ankunft raus auf die ganze Strecke */
+  var cam = document.getElementById('cam'), CAM_IN = 1.9, MID = [200, 390];
+  function setCam(x, y, s){
+    cam.setAttribute('transform', 'translate(' + MID[0] + ',' + MID[1] + ') scale(' + s.toFixed(3) + ') translate(' + (-x).toFixed(1) + ',' + (-y).toFixed(1) + ')');
+  }
+  function ease(t){ return t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2; }
+  function stopTrip(){
+    tripTimers.forEach(clearTimeout); tripTimers = [];
+    if (tripRaf) cancelAnimationFrame(tripRaf); tripRaf = null;
+    trip.className = ''; trip.hidden = true;
+    tripMap.classList.remove('zooming'); tripMap.style.transform = '';
+  }
+  function runTrip(done){
+    stopTrip();
+    stopEls.forEach(function(s){ s[0].classList.remove('on'); s[1].classList.remove('on'); });
+    gstL.classList.remove('on'); gst.classList.remove('on');
+    var p0 = placeTrain(0);
+    setCam(p0[0], p0[1], CAM_IN);
+    trip.hidden = false;
+    void trip.offsetWidth;
+    trip.classList.add('on');
+    var DUR = 4200, OUT = 1300, start = null;
+    tripLater(function(){
+      trip.classList.add('run');
+      tripRaf = requestAnimationFrame(function frame(now){
+        if (start === null) start = now;
+        var t = Math.min(1, (now - start) / DUR);
+        var p = placeTrain(ease(t) * railLen);
+        setCam(p[0], p[1], CAM_IN);
+        if (t < 1) { tripRaf = requestAnimationFrame(frame); return; }
+        // angekommen: Gstaad erscheint, Kamera faehrt raus auf die ganze Strecke
+        gst.classList.add('on'); gstL.classList.add('on');
+        var s0 = null;
+        tripRaf = requestAnimationFrame(function out(now2){
+          if (s0 === null) s0 = now2;
+          var k = ease(Math.min(1, (now2 - s0) / OUT));
+          setCam(p[0] + (MID[0] - p[0]) * k, p[1] + (MID[1] - p[1]) * k, CAM_IN + (1 - CAM_IN) * k);
+          if (k < 1) { tripRaf = requestAnimationFrame(out); return; }
+          tripRaf = null;
+          tripLater(zoomIn, 900);
+        });
+      });
+    }, 600);
+    function zoomIn(){
+      // in den Gstaad-Punkt hineinzoomen, bis alles Sandfarbe ist
+      // Gstaad wandert dabei in die Bildschirmmitte
+      var r = gst.getBoundingClientRect(), box = tripMap.getBoundingClientRect();
+      var cx = r.left + r.width / 2 - box.left, cy = r.top + r.height / 2 - box.top;
+      var dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight / 2 - (r.top + r.height / 2);
+      var k = Math.hypot(innerWidth, innerHeight) / r.width * 1.2;
+      tripMap.style.transformOrigin = cx + 'px ' + cy + 'px';
+      trip.classList.add('zoom');
+      tripMap.classList.add('zooming');
+      tripMap.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + k.toFixed(1) + ')';
+      tripLater(function(){
+        trip.classList.add('fade');
+        done();
+        tripLater(stopTrip, 500);
+      }, 1150);
+    }
+  }
+
   unlockBtn.addEventListener('click', function(){
     if (lock.classList.contains('open')) return;
     lock.classList.add('open');
     var slow = !mq.matches;
+    window.scrollTo(0, 0);
     setTimeout(function(){
       lock.classList.add('gone');
-      root.classList.remove('locked');
-      if (slow) play(); else showFinal();
+      if (slow) runTrip(function(){ root.classList.remove('locked'); play(); });
+      else { root.classList.remove('locked'); showFinal(); }
     }, slow ? 450 : 0);
     setTimeout(function(){ lock.hidden = true; }, slow ? 1400 : 0);
   });
   if (mq.matches) showFinal();
-  if (mq.addEventListener) mq.addEventListener('change', function(e){ if (e.matches) showFinal(); });
+  if (mq.addEventListener) mq.addEventListener('change', function(e){ if (e.matches) { stopTrip(); root.classList.remove('locked'); showFinal(); } });
 
   document.getElementById('replay').addEventListener('click', function(){
     window.scrollTo({ top:0, behavior: mq.matches ? 'auto' : 'smooth' });
     if (mq.matches) { showFinal(); return; }
-    setTimeout(play, 450);
+    setTimeout(function(){
+      reset();
+      root.classList.add('locked');
+      runTrip(function(){ root.classList.remove('locked'); play(); });
+    }, 450);
   });
 
   /* Kerben der Perforation an der richtigen Stelle */
