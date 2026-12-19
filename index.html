@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script>
-  document.documentElement.classList.add('js');
+  document.documentElement.classList.add('js', 'locked');
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.classList.add('done');
   }
@@ -78,6 +78,22 @@
   .done .ticket{opacity:1;transform:none;transition:none}
   .done .scroll-cue{opacity:1;pointer-events:auto;transition:none}
   .done .scroll-cue svg{animation:none}
+
+  /* ---------- Startbildschirm ---------- */
+  #lock{display:none}
+  .js #lock{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:max(24px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom));background:var(--clay-deep);color:var(--cream);text-align:center;transition:opacity .6s ease .45s, transform .8s cubic-bezier(.7,0,.3,1) .45s}
+  .locked{overflow:hidden}
+  #lock.gone{opacity:0;transform:translateY(-100%);pointer-events:none}
+  .padlock{width:clamp(110px, 30vw, 150px);height:auto;overflow:visible}
+  .shackle{transform-origin:106px 74px;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+  #lock.open .shackle{transform:translateY(-16px) rotate(-30deg)}
+  .lock-for{font-family:var(--display);font-weight:800;font-size:clamp(2.4rem, 10vw, 3.3rem);line-height:1.05}
+  .lock-from{font-size:17px;color:var(--peach);margin-top:-12px}
+  .unlock{appearance:none;border:0;margin-top:10px;background:var(--cream);color:var(--clay-deep);font:600 17px/1 var(--text);padding:16px 26px;min-height:52px;border-radius:999px;display:inline-flex;align-items:center;gap:10px;cursor:pointer;box-shadow:0 10px 24px rgba(40,10,0,.35);animation:pulse 2.2s ease-in-out infinite}
+  .unlock:hover{background:#fff}
+  .unlock:focus-visible{outline:3px solid var(--ball);outline-offset:4px}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  @media (prefers-reduced-motion:reduce){.unlock{animation:none}.js #lock,.shackle{transition:none}}
 
   /* ---------- Details ---------- */
   main{padding:28px 18px max(48px, env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:28px}
@@ -176,6 +192,22 @@
 </style>
 </head>
 <body>
+
+<div id="lock" role="dialog" aria-modal="true" aria-labelledby="lock-for">
+  <svg class="padlock" viewBox="0 0 144 160" aria-hidden="true">
+    <path class="shackle" d="M38 74V50a34 34 0 0 1 68 0v24" fill="none" stroke="#FFE9D1" stroke-width="14" stroke-linecap="round"></path>
+    <rect x="14" y="70" width="116" height="86" rx="18" fill="#FFF8EE"></rect>
+    <rect x="14" y="70" width="116" height="16" rx="8" fill="#fff" fill-opacity=".5"></rect>
+    <circle cx="72" cy="106" r="12" fill="#B04A26"></circle>
+    <path d="M66 112h12l-3 20h-6z" fill="#B04A26"></path>
+  </svg>
+  <p class="lock-for" id="lock-for">Für Leonie</p>
+  <p class="lock-from">Von Leonel</p>
+  <button class="unlock" type="button" id="unlock">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 7.5-2"></path></svg>
+    Zum Öffnen drücken
+  </button>
+</div>
 
 <section class="hero" aria-labelledby="headline">
   <div class="hero-text">
@@ -429,7 +461,21 @@
     later(function(){ root.classList.add('s-rest'); }, 900 + total + 1500);
   }
 
-  if (mq.matches) showFinal(); else play();
+  /* Startbildschirm: Animation erst nach dem Entsperren */
+  var lock = document.getElementById('lock'), unlockBtn = document.getElementById('unlock');
+  unlockBtn.focus({ preventScroll:true });
+  unlockBtn.addEventListener('click', function(){
+    if (lock.classList.contains('open')) return;
+    lock.classList.add('open');
+    var slow = !mq.matches;
+    setTimeout(function(){
+      lock.classList.add('gone');
+      root.classList.remove('locked');
+      if (slow) play(); else showFinal();
+    }, slow ? 450 : 0);
+    setTimeout(function(){ lock.hidden = true; }, slow ? 1400 : 0);
+  });
+  if (mq.matches) showFinal();
   if (mq.addEventListener) mq.addEventListener('change', function(e){ if (e.matches) showFinal(); });
 
   document.getElementById('replay').addEventListener('click', function(){
