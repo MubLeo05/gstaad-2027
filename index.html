@@ -330,6 +330,7 @@
         <polyline class="net-tape" id="netTape" fill="none"></polyline>
       </g>
       <g id="frontNet"></g>
+      <g id="roofTop"></g>
     </svg>
   </div>
 
@@ -437,6 +438,7 @@
 
   document.getElementById('runoff').setAttribute('points', pts([P(-9,-6), P(9,-6), P(9,L+4), P(-9,L+4)]));
 
+  var roofGeo = null;
   /* ---------- Tribuene: Stufen hinter und neben dem Platz, mit Publikum ---------- */
   (function(){
     var st = document.getElementById('stands');
@@ -477,7 +479,42 @@
     }
     // Bande rund um den Platz
     poly([P(-X0,Z0,0), P(X0,Z0,0), P(X0,Z0,0.25), P(-X0,Z0,0.25)], '#FFF8EE');
+    roofGeo = { y: yw + 0.35, zb: zt + 4.5, w: xt + 0.5 };
   })();
+
+  /* ---------- Schiebedach: faehrt aus dem Schattendach nach vorne und zieht sich zurueck ---------- */
+  var roofG = document.getElementById('roofTop'), roofRibs = [];
+  var roofPoly = el('polygon', { fill:'#FFF8EE' }, roofG);
+  for (var ri = 0; ri < 9; ri++) roofRibs.push(el('line', { stroke:'#E2D2B8', 'stroke-linecap':'butt' }, roofG));
+  var roofFascia = el('polygon', { fill:'#D9C5A5' }, roofG);
+  var roofRaf = null, Z_CLOSED = L + DN - 0.3;
+  function drawRoof(zf){
+    var g = roofGeo, y = g.y, w = g.w;
+    if (zf <= g.zb + 0.02) { roofG.style.display = 'none'; return; }
+    roofG.style.display = '';
+    roofPoly.setAttribute('points', pts([P(-w,g.zb,y), P(w,g.zb,y), P(w,zf,y), P(-w,zf,y)]));
+    roofFascia.setAttribute('points', pts([P(-w,zf,y), P(w,zf,y), P(w,zf,y-0.3), P(-w,zf,y-0.3)]));
+    roofRibs.forEach(function(r, i){
+      var z = g.zb + (zf - g.zb) * (i + 1) / (roofRibs.length + 1), a = P(-w,z,y), b = P(w,z,y);
+      r.setAttribute('x1', a.x.toFixed(1)); r.setAttribute('y1', a.y.toFixed(1));
+      r.setAttribute('x2', b.x.toFixed(1)); r.setAttribute('y2', b.y.toFixed(1));
+      r.setAttribute('stroke-width', Math.max(0.5, 0.12 * a.s).toFixed(2));
+    });
+  }
+  drawRoof(roofGeo.zb);
+  function closeRoof(){ if (roofRaf) cancelAnimationFrame(roofRaf); roofRaf = null; drawRoof(Z_CLOSED); }
+  // Vorderkante gleicht nach hinten, bis nur das Schattendach bleibt; cb startet den Platz
+  function retractRoof(cb){
+    var d0 = L + DN - Z_CLOSED, d1 = L + DN - roofGeo.zb, DUR = 2000, start = null, called = false;
+    roofRaf = requestAnimationFrame(function step(now){
+      if (start === null) start = now;
+      var t = Math.min(1, (now - start) / DUR), e = ease(t);
+      drawRoof(L + DN - d0 * Math.pow(d1 / d0, e));
+      if (!called && t > 0.55) { called = true; cb(); }
+      if (t < 1) { roofRaf = requestAnimationFrame(step); return; }
+      roofRaf = null; drawRoof(roofGeo.zb);
+    });
+  }
 
   var D = 5.485, S = 4.115, half = L / 2, svc = 6.40;
   var lines = [
@@ -577,6 +614,7 @@
   }
   function showFinal(){
     reset();
+    if (roofRaf) cancelAnimationFrame(roofRaf); roofRaf = null; drawRoof(roofGeo.zb);
     root.classList.add('done');
     // ruhender Ball und Abdruecke als Endbild
     addMark(0.9, 8.5, true); addMark(-0.1, 16.2, true); addMark(-0.6, 20.6, true);
@@ -601,7 +639,19 @@
   var themeMeta = document.querySelector('meta[name="theme-color"]');
   function setChrome(c){
     themeMeta.setAttribute('content', c);
-    root.classList.toggle('in-trip', c === '#13362A');
+    document.body.style.backgroundColor = c;
+  }
+  /* Stadiondach: zuerst geschlossen ueber dem Platz, dann ins Schattendach zurueckziehen */
+  var roofTimer = null;
+  function openRoof(cb){
+    clearTimeout(roofTimer);
+    closeRoof();
+    setChrome('#B04A26');
+    roofTimer = setTimeout(function(){ retractRoof(cb); }, 700);
+  }
+  function startScene(){
+    reset();
+    runTrip(function(){ openRoof(function(){ root.classList.remove('locked'); play(); }); });
   }
   setChrome('#7E2F14');
   /* zuerst der Spruch, dann das Schloss (Tippen ueberspringt) */
@@ -726,7 +776,6 @@
       tripMap.classList.add('zooming');
       tripMap.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + k.toFixed(1) + ')';
       tripLater(function(){
-        setChrome('#B04A26');
         trip.classList.add('fade');
         done();
         tripLater(stopTrip, 500);
@@ -741,7 +790,7 @@
     window.scrollTo(0, 0);
     setTimeout(function(){
       lock.classList.add('gone');
-      if (slow) runTrip(function(){ root.classList.remove('locked'); play(); });
+      if (slow) startScene();
       else { root.classList.remove('locked'); setChrome('#B04A26'); showFinal(); }
     }, slow ? 450 : 0);
     setTimeout(function(){ lock.hidden = true; }, slow ? 1400 : 0);
@@ -755,7 +804,7 @@
     setTimeout(function(){
       reset();
       root.classList.add('locked');
-      runTrip(function(){ root.classList.remove('locked'); play(); });
+      startScene();
     }, 450);
   });
 
