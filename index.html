@@ -93,7 +93,17 @@
   .unlock:hover{background:#fff}
   .unlock:focus-visible{outline:3px solid var(--ball);outline-offset:4px}
   @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
-  @media (prefers-reduced-motion:reduce){.unlock{animation:none}.js #lock,.shackle{transition:none}}
+  /* Spruch vor dem Schloss */
+  .lock-main{display:flex;flex-direction:column;align-items:center;gap:22px;opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .6s ease, transform .6s ease, visibility 0s linear .6s}
+  #lock.ready .lock-main{opacity:1;visibility:visible;transform:none;transition:opacity .7s ease .35s, transform .7s ease .35s, visibility 0s}
+  .quote{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;cursor:pointer;transition:opacity .5s ease, visibility 0s linear .5s}
+  #lock.ready .quote{opacity:0;visibility:hidden}
+  .flower{width:clamp(96px, 26vw, 130px);height:auto}
+  .q1,.q2,.flower{opacity:0;transform:translateY(14px);transition:opacity .7s ease, transform .7s ease}
+  .q1{font-size:clamp(1.15rem, 4.6vw, 1.4rem);color:var(--peach);max-width:22ch}
+  .q2{font-family:var(--display);font-weight:800;font-size:clamp(2rem, 8.5vw, 2.9rem);line-height:1.08;max-width:14ch;text-wrap:balance}
+  #lock.q-a .flower,#lock.q-a .q1,#lock.q-b .q2{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.unlock{animation:none}.js #lock,.shackle,.lock-main,.quote,.q1,.q2,.flower{transition:none}}
 
   /* ---------- Details ---------- */
   main{padding:28px 18px max(48px, env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:28px}
@@ -194,6 +204,32 @@
 <body>
 
 <div id="lock" role="dialog" aria-modal="true" aria-labelledby="lock-for">
+  <div class="quote" id="quote">
+    <svg class="flower" viewBox="0 0 120 140" aria-hidden="true">
+      <path d="M60 64C58 92 62 112 60 138" fill="none" stroke="#4E7364" stroke-width="5" stroke-linecap="round"></path>
+      <path d="M60 112c-6-16-22-22-34-18 6 14 20 20 34 18z" fill="#4E7364"></path>
+      <path d="M61 100c8-13 22-16 32-11-7 12-19 15-32 11z" fill="#13362A"></path>
+      <g fill="#E8875C">
+        <ellipse cx="60" cy="32" rx="15" ry="22"></ellipse>
+        <ellipse cx="60" cy="32" rx="15" ry="22" transform="rotate(72 60 54)"></ellipse>
+        <ellipse cx="60" cy="32" rx="15" ry="22" transform="rotate(144 60 54)"></ellipse>
+        <ellipse cx="60" cy="32" rx="15" ry="22" transform="rotate(216 60 54)"></ellipse>
+        <ellipse cx="60" cy="32" rx="15" ry="22" transform="rotate(288 60 54)"></ellipse>
+      </g>
+      <g fill="#FFE9D1" fill-opacity=".45">
+        <ellipse cx="56" cy="28" rx="5" ry="12"></ellipse>
+        <ellipse cx="56" cy="28" rx="5" ry="12" transform="rotate(72 60 54)"></ellipse>
+        <ellipse cx="56" cy="28" rx="5" ry="12" transform="rotate(144 60 54)"></ellipse>
+        <ellipse cx="56" cy="28" rx="5" ry="12" transform="rotate(216 60 54)"></ellipse>
+        <ellipse cx="56" cy="28" rx="5" ry="12" transform="rotate(288 60 54)"></ellipse>
+      </g>
+      <circle cx="60" cy="54" r="13" fill="#D8E04A"></circle>
+      <circle cx="56" cy="50" r="4" fill="#fff" fill-opacity=".5"></circle>
+    </svg>
+    <p class="q1">Du sagst immer, du bekommst nie Blumen.</p>
+    <p class="q2">Diesmal gibt’s Blumen. Und noch etwas dazu.</p>
+  </div>
+  <div class="lock-main">
   <svg class="padlock" viewBox="0 0 144 160" aria-hidden="true">
     <path class="shackle" d="M38 74V50a34 34 0 0 1 68 0v24" fill="none" stroke="#FFE9D1" stroke-width="14" stroke-linecap="round"></path>
     <rect x="14" y="70" width="116" height="86" rx="18" fill="#FFF8EE"></rect>
@@ -207,6 +243,7 @@
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 7.5-2"></path></svg>
     Zum Öffnen drücken
   </button>
+  </div>
 </div>
 
 <section class="hero" aria-labelledby="headline">
@@ -463,7 +500,18 @@
 
   /* Startbildschirm: Animation erst nach dem Entsperren */
   var lock = document.getElementById('lock'), unlockBtn = document.getElementById('unlock');
-  unlockBtn.focus({ preventScroll:true });
+  /* zuerst der Spruch, dann das Schloss (Tippen ueberspringt) */
+  var qTimers = [];
+  function lockReady(){
+    qTimers.forEach(clearTimeout);
+    if (lock.classList.contains('ready')) return;
+    lock.classList.add('q-a', 'q-b', 'ready');
+    unlockBtn.focus({ preventScroll:true });
+  }
+  qTimers.push(setTimeout(function(){ lock.classList.add('q-a'); }, 300));
+  qTimers.push(setTimeout(function(){ lock.classList.add('q-b'); }, 1900));
+  qTimers.push(setTimeout(lockReady, 5200));
+  document.getElementById('quote').addEventListener('click', lockReady);
   unlockBtn.addEventListener('click', function(){
     if (lock.classList.contains('open')) return;
     lock.classList.add('open');
