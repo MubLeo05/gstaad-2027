@@ -136,7 +136,7 @@
   #trip.zoom .gst{stroke-opacity:0}
 
   /* ---------- Details ---------- */
-  main{padding:28px 18px max(48px, env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:28px}
+  main{overflow-x:clip;padding:28px 18px max(48px, env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:28px}
   .wrap{width:100%;max-width:760px}
 
   .ticket{position:relative;display:flex;flex-direction:column;filter:drop-shadow(0 18px 30px rgba(70,20,5,.35))}
@@ -190,22 +190,29 @@
   /* ---------- Fotos ---------- */
   .fotos{display:flex;flex-direction:column;gap:18px}
   .fotos h2{font-family:var(--display);font-weight:800;font-size:clamp(1.9rem, 8vw, 2.6rem);line-height:1.05;color:var(--cream);text-align:center}
-  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;grid-auto-flow:dense;padding:6px 4px}
-  .pic{appearance:none;border:0;margin:0;cursor:zoom-in;background:var(--cream);padding:7px 7px 22px;border-radius:4px;display:flex;flex-direction:column;box-shadow:0 10px 22px rgba(70,20,5,.32);transform:rotate(var(--r,0deg));transition:transform .25s ease}
-  .pic img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:2px;background:var(--peach)}
-  .pic:nth-child(3n+1){--r:-2deg}.pic:nth-child(3n+2){--r:1.5deg}.pic:nth-child(3n){--r:-.8deg}
-  .pic:hover{transform:rotate(0) scale(1.03)}
-  .pic:focus-visible{outline:3px solid var(--ball);outline-offset:4px}
-  .pic.big{grid-column:span 2}
-  .pic.big img{aspect-ratio:4/3}
+  /* Fotostapel: jedes Polaroid bleibt oben stehen, das naechste schiebt sich darueber */
+  .grid{display:flex;flex-direction:column;align-items:center;padding:4px 0 0}
+  .grid::after{content:"";display:block;height:18svh}
+  .pic{appearance:none;border:0;margin:0;cursor:zoom-in;background:var(--cream);padding:8px 8px 26px;border-radius:4px;display:flex;flex-direction:column;
+    width:min(70vw, 420px, 44svh);position:sticky;top:max(14px, 10svh);
+    box-shadow:0 14px 30px rgba(70,20,5,.38), 0 2px 6px rgba(70,20,5,.18);
+    transform:translateX(var(--x,0px)) rotate(var(--r,0deg))}
+  .pic + .pic{margin-top:26svh}
+  .pic img{display:block;width:100%;height:auto;max-height:58svh;object-fit:cover;border-radius:2px;background:var(--peach)}
   .pic img.top{object-position:50% 30%}
+  /* leicht verstreut, wie Abzuege auf einem Tisch */
+  .pic:nth-child(5n+1){--r:-4deg;--x:-11vw}
+  .pic:nth-child(5n+2){--r:3deg;--x:10vw}
+  .pic:nth-child(5n+3){--r:-1.5deg;--x:-2vw}
+  .pic:nth-child(5n+4){--r:5deg;--x:12vw}
+  .pic:nth-child(5n){--r:-2.5deg;--x:-13vw}
+  .pic:focus-visible{outline:3px solid var(--ball);outline-offset:4px}
   @media (min-width:680px){
-    .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 18px}
-    .pic.big{grid-row:span 2}
-    .pic.big img{aspect-ratio:auto;flex:1 1 0;height:0;min-height:0}
-    .pic.b2{grid-column:3 / span 2}
-    .pic.big.b3{grid-row:auto}
-    .pic.big.b3 img{aspect-ratio:4/3;flex:none;height:auto}
+    .pic:nth-child(5n+1){--x:-150px}
+    .pic:nth-child(5n+2){--x:140px}
+    .pic:nth-child(5n+3){--x:-30px}
+    .pic:nth-child(5n+4){--x:110px}
+    .pic:nth-child(5n){--x:-170px}
   }
   @media (prefers-reduced-motion:reduce){.pic{transition:none}}
 
