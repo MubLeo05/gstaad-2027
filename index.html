@@ -647,9 +647,11 @@
   var lock = document.getElementById('lock'), unlockBtn = document.getElementById('unlock');
   /* Safari faerbt die Leisten oben und unten: Farbe je nach Szene setzen */
   var themeMeta = document.querySelector('meta[name="theme-color"]');
-  function setChrome(c){
+  // Safari auf dem iPhone zeichnet unter seiner unteren Leiste keine fixierten Ebenen,
+  // sondern die Seitenfarbe: die soll zur Farbe am unteren Bildrand der Szene passen
+  function setChrome(c, bottom){
     themeMeta.setAttribute('content', c);
-    document.body.style.backgroundColor = c;
+    document.body.style.backgroundColor = bottom || c;
   }
   /* Stadiondach: zuerst geschlossen ueber dem Platz, dann ins Schattendach zurueckziehen */
   var roofTimer = null;
@@ -686,7 +688,7 @@
     stopRoofWait();
     closeRoof();
     setChrome('#B04A26');
-    var w = roofWait = { p:0, target:0, commit:false, called:false, last:null, ty:0, raf:0 };
+    var w = roofWait = { p:0, target:0, commit:false, called:false, last:null, ty:0, raf:0, t0:performance.now() };
     roofTimer = setTimeout(function(){
       if (roofWait !== w) return;
       root.classList.add('roof-wait');
@@ -702,6 +704,10 @@
       if (w.commit) w.p = Math.min(1, w.p + dt / 1500 * (0.35 + 1.3 * (1 - w.p)));
       else w.p += (w.target - w.p) * Math.min(1, dt / 110);
       drawRoof(zRoof(w.p));
+      // solange das Dach den unteren Rand bedeckt, bleibt der Streifen darunter cremefarben
+      // (erst nachdem die Zugszene ausgeblendet ist)
+      var fb = roofG.style.display === 'none' ? 0 : roofFascia.getBoundingClientRect().bottom;
+      if (now - w.t0 > 450) document.body.style.backgroundColor = fb >= window.innerHeight - 1 ? '#FFF8EE' : '#B04A26';
       if (!w.called && w.p > 0.55) { w.called = true; cb(); }
       if (w.p >= 1) { // Seite erst etwas spaeter freigeben, damit Nachscrollen nicht wegscrollt
         drawRoof(roofGeo.zb);
@@ -801,7 +807,7 @@
     var p0 = placeTrain(0);
     setCam(p0[0], p0[1], CAM_IN);
     trip.hidden = false;
-    setChrome('#13362A');
+    setChrome('#13362A', '#21503F');
     void trip.offsetWidth;
     trip.classList.add('on');
     var DUR = 4200, OUT = 1300, start = null;
@@ -837,6 +843,14 @@
       trip.classList.add('zoom');
       tripMap.classList.add('zooming');
       tripMap.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + k.toFixed(1) + ')';
+      // unterer Streifen: erst gruen wie der Hintergrund, sandfarben sobald der Kreis den Rand bedeckt
+      setChrome('#13362A');
+      tripRaf = requestAnimationFrame(function edge(){
+        var c = gst.getBoundingClientRect(), rad = c.width / 2, x = c.left + rad, y = c.top + rad, H = window.innerHeight;
+        var dy = H - y; // halbe Breite, die der Kreis am unteren Rand bedeckt
+        if (rad > dy && Math.sqrt(rad * rad - dy * dy) >= innerWidth / 4) { setChrome('#B04A26'); tripRaf = null; return; }
+        tripRaf = requestAnimationFrame(edge);
+      });
       tripLater(function(){
         trip.classList.add('fade');
         done();
