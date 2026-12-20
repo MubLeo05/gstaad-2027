@@ -89,7 +89,7 @@
 
   /* ---------- Startbildschirm ---------- */
   #lock{display:none}
-  .js #lock{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;min-height:100%;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:max(24px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom));background:var(--clay-deep);color:var(--cream);text-align:center;transition:opacity .6s ease .45s, transform .8s cubic-bezier(.7,0,.3,1) .45s}
+  .js #lock{position:absolute;top:0;left:0;right:0;height:calc(100vh + 40vh);height:calc(100lvh + 40vh);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:max(24px, env(safe-area-inset-top)) 22px calc(max(24px, env(safe-area-inset-bottom)) + 40vh);background:var(--clay-deep);color:var(--cream);text-align:center;transition:opacity .6s ease .45s, transform .8s cubic-bezier(.7,0,.3,1) .45s}
   .locked{overflow:hidden}
   /* Safari faerbt seine Leisten nach dem Seitenhintergrund: der folgt der Szene */
   .locked body{background:var(--clay-deep)}
@@ -108,7 +108,7 @@
   /* Spruch vor dem Schloss */
   .lock-main{display:flex;flex-direction:column;align-items:center;gap:22px;opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .6s ease, transform .6s ease, visibility 0s linear .6s}
   #lock.ready .lock-main{opacity:1;visibility:visible;transform:none;transition:opacity .7s ease .35s, transform .7s ease .35s, visibility 0s}
-  .quote{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;cursor:pointer;transition:opacity .5s ease, visibility 0s linear .5s}
+  .quote{position:absolute;inset:0 0 40vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;cursor:pointer;transition:opacity .5s ease, visibility 0s linear .5s}
   #lock.ready .quote{opacity:0;visibility:hidden}
   .flower{width:clamp(96px, 26vw, 130px);height:auto}
   .q1,.q2,.flower{opacity:0;transform:translateY(14px);transition:opacity .7s ease, transform .7s ease}
@@ -119,7 +119,7 @@
 
   /* ---------- Zugfahrt Zuerich - Gstaad ---------- */
   #trip{display:none}
-  .js #trip{position:fixed;top:0;left:0;right:0;height:calc(100vh + 40vh);height:calc(100lvh + 40vh);z-index:40;display:block;overflow:hidden;background:var(--green)}
+  .js #trip{position:absolute;top:0;left:0;right:0;height:calc(100vh + 40vh);height:calc(100lvh + 40vh);z-index:40;display:block;overflow:hidden;background:var(--green)}
   .js #trip[hidden]{display:none}
   #trip.fade{opacity:0;transition:opacity .45s ease}
   .trip-title{position:absolute;z-index:2;top:max(30px, env(safe-area-inset-top));left:16px;right:16px;text-align:center;font-family:var(--display);font-weight:800;font-size:clamp(1.7rem, 7.5vw, 2.5rem);line-height:1.08;color:var(--cream);text-wrap:balance;opacity:0;transform:translateY(12px);transition:opacity .6s ease, transform .6s ease}
@@ -838,7 +838,8 @@
       var r = gst.getBoundingClientRect(), box = tripMap.getBoundingClientRect();
       var cx = r.left + r.width / 2 - box.left, cy = r.top + r.height / 2 - box.top;
       var dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight / 2 - (r.top + r.height / 2);
-      var k = Math.hypot(innerWidth, innerHeight) / r.width * 1.2;
+      var cxS = innerWidth / 2, cyS = innerHeight / 2, th = trip.offsetHeight;
+      var k = 2 * Math.max(Math.hypot(cxS, cyS), Math.hypot(cxS, th - cyS)) / r.width * 1.1;
       tripMap.style.transformOrigin = cx + 'px ' + cy + 'px';
       trip.classList.add('zoom');
       tripMap.classList.add('zooming');
@@ -864,12 +865,29 @@
     lock.classList.add('open');
     var slow = !mq.matches;
     window.scrollTo(0, 0);
+    if (!slow) {
+      lock.classList.add('gone'); root.classList.remove('locked'); setChrome('#B04A26'); showFinal();
+      lock.hidden = true;
+      return;
+    }
+    // aus dem Schluesselloch waechst ein Kreis, der die Zugfahrt aufdeckt (wie der Kreis bei Gstaad)
     setTimeout(function(){
-      lock.classList.add('gone');
-      if (slow) startScene();
-      else { root.classList.remove('locked'); setChrome('#B04A26'); showFinal(); }
-    }, slow ? 450 : 0);
-    setTimeout(function(){ lock.hidden = true; }, slow ? 1400 : 0);
+      var kh = lock.querySelector('.padlock circle').getBoundingClientRect();
+      var x = kh.left + kh.width / 2, y = kh.top + kh.height / 2;
+      startScene();
+      var h = trip.offsetHeight, w = innerWidth;
+      var R = Math.max(Math.hypot(x, y), Math.hypot(w - x, y), Math.hypot(x, h - y), Math.hypot(w - x, h - y)) + 4;
+      function clip(r){ var v = 'circle(' + r + 'px at ' + x.toFixed(1) + 'px ' + y.toFixed(1) + 'px)'; trip.style.webkitClipPath = v; trip.style.clipPath = v; }
+      trip.style.zIndex = 60;
+      clip(kh.width / 2);
+      void trip.offsetWidth;
+      trip.style.transition = 'clip-path 1.1s cubic-bezier(.7,0,.85,.3), -webkit-clip-path 1.1s cubic-bezier(.7,0,.85,.3)';
+      clip(R.toFixed(0));
+      setTimeout(function(){
+        trip.style.transition = ''; trip.style.zIndex = ''; trip.style.clipPath = ''; trip.style.webkitClipPath = '';
+        lock.hidden = true;
+      }, 1150);
+    }, 450);
   });
   if (mq.matches) showFinal();
   if (mq.addEventListener) mq.addEventListener('change', function(e){ if (e.matches) { stopTrip(); root.classList.remove('locked'); showFinal(); } });
