@@ -728,7 +728,6 @@
     qTimers.forEach(clearTimeout);
     if (lock.classList.contains('ready')) return;
     lock.classList.add('q-a', 'q-b', 'ready');
-    unlockBtn.focus({ preventScroll:true });
   }
   qTimers.push(setTimeout(function(){ lock.classList.add('q-a'); }, 300));
   qTimers.push(setTimeout(function(){ lock.classList.add('q-b'); }, 1900));
@@ -879,14 +878,19 @@
       var R = Math.max(Math.hypot(x, y), Math.hypot(w - x, y), Math.hypot(x, h - y), Math.hypot(w - x, h - y)) + 4;
       function clip(r){ var v = 'circle(' + r + 'px at ' + x.toFixed(1) + 'px ' + y.toFixed(1) + 'px)'; trip.style.webkitClipPath = v; trip.style.clipPath = v; }
       trip.style.zIndex = 60;
-      clip(kh.width / 2);
-      void trip.offsetWidth;
-      trip.style.transition = 'clip-path 1.1s cubic-bezier(.7,0,.85,.3), -webkit-clip-path 1.1s cubic-bezier(.7,0,.85,.3)';
-      clip(R.toFixed(0));
-      setTimeout(function(){
-        trip.style.transition = ''; trip.style.zIndex = ''; trip.style.clipPath = ''; trip.style.webkitClipPath = '';
+      // Safaris Statusleiste bleibt dunkelorange, bis der Kreis den oberen Rand erreicht
+      setChrome('#7E2F14');
+      var r0 = kh.width / 2, topR = Math.max(Math.hypot(x, y), Math.hypot(w - x, y)), switched = false, t0 = null;
+      clip(r0);
+      requestAnimationFrame(function grow(now){
+        if (t0 === null) t0 = now;
+        var t = Math.min(1, (now - t0) / 1100), r = r0 + (R - r0) * t * t * t;
+        clip(r.toFixed(1));
+        if (!switched && r >= topR) { switched = true; setChrome('#13362A', '#21503F'); }
+        if (t < 1) { requestAnimationFrame(grow); return; }
+        trip.style.zIndex = ''; trip.style.clipPath = ''; trip.style.webkitClipPath = '';
         lock.hidden = true;
-      }, 1150);
+      });
     }, 450);
   });
   if (mq.matches) showFinal();
